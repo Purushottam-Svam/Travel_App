@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WanderMeet</title>
+  <style>
+    :root {
+      --accent: #ff6b35;
+      --accent2: #f7c59f;
+      --dark: #1a1a2e;
+      --card: #ffffff;
+      --bg: #f4f6fb;
+      --text: #2d2d2d;
+      --muted: #6c757d;
+      --border: #e0e4ef;
+      --green: #27ae60;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+    /* NAV */
+    nav {
+      background: var(--dark);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.25);
+    }
+    .logo { color: #fff; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .nav-hint { color: #aaa; font-size: .85rem; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--dark) 0%, #16213e 60%, #0f3460 100%);
+      color: white; text-align: center; padding: 3.5rem 1rem 3rem;
+    }
+    .hero h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: .5rem; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { font-size: 1.1rem; color: #c9d1e0; max-width: 500px; margin: 0 auto; }
+
+    /* SEARCH */
+    .search-bar {
+      display: flex; max-width: 460px; margin: 1.8rem auto 0;
+      background: #fff; border-radius: 50px; overflow: hidden;
+      box-shadow: 0 4px 18px rgba(0,0,0,.2);
+    }
+    .search-bar input {
+      flex: 1; border: none; padding: .75rem 1.2rem; font-size: 1rem; outline: none;
+    }
+    .search-bar button {
+      background: var(--accent); color: #fff; border: none;
+      padding: .75rem 1.4rem; font-size: 1rem; cursor: pointer; font-weight: 600;
+    }
+
+    /* GRID */
+    .section-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 1.2rem; }
+    .grid-section { max-width: 1100px; margin: 2.5rem auto; padding: 0 1.5rem; }
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.4rem;
+    }
+
+    /* CARD */
+    .dest-card {
+      background: var(--card); border-radius: var(--radius);
+      border: 1.5px solid var(--border); overflow: hidden;
+      cursor: pointer; transition: transform .18s, box-shadow .18s;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .dest-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(0,0,0,.12); }
+    .card-header {
+      background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+      padding: 1.4rem 1.4rem .9rem;
+      display: flex; align-items: flex-start; gap: 1rem;
+    }
+    .card-emoji { font-size: 2.6rem; line-height: 1; }
+    .card-titles { flex: 1; }
+    .card-name { color: #fff; font-size: 1.1rem; font-weight: 700; }
+    .card-tagline { color: #8ea4c8; font-size: .82rem; margin-top: 2px; }
+    .card-badges { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; }
+    .badge {
+      font-size: .72rem; padding: 2px 8px; border-radius: 20px; font-weight: 600;
+    }
+    .badge-time { background: #1e3a5f; color: #7eb3f5; }
+    .badge-budget { background: #2d1a0e; color: var(--accent2); }
+    .card-body { padding: 1rem 1.4rem 1.2rem; }
+    .guide-preview { font-size: .87rem; color: var(--muted); line-height: 1.55; }
+    .guide-preview li { list-style: none; padding: .2rem 0; }
+    .guide-preview li::before { content: "→ "; color: var(--accent); font-weight: 700; }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .8rem 1.4rem; border-top: 1px solid var(--border);
+      background: #fafbff;
+    }
+    .traveler-count { font-size: .85rem; color: var(--muted); }
+    .traveler-count strong { color: var(--green); }
+    .btn-join {
+      background: var(--accent); color: #fff; border: none;
+      padding: .38rem .95rem; border-radius: 20px; font-size: .83rem;
+      font-weight: 600; cursor: pointer; transition: background .15s;
+    }
+    .btn-join:hover { background: #e05a2a; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.55); z-index: 200;
+      align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: var(--radius);
+      width: 100%; max-width: 640px; max-height: 90vh;
+      overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    .modal-head {
+      background: linear-gradient(135deg, var(--dark), #16213e);
+      color: #fff; padding: 1.4rem 1.6rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .modal-emoji { font-size: 2.8rem; }
+    .modal-head h2 { font-size: 1.3rem; font-weight: 700; }
+    .modal-head p { color: #8ea4c8; font-size: .85rem; margin-top: 2px; }
+    .modal-close {
+      margin-left: auto; background: none; border: none;
+      color: #aaa; font-size: 1.5rem; cursor: pointer; line-height: 1;
+    }
+    .modal-close:hover { color: #fff; }
+    .modal-body { padding: 1.4rem 1.6rem; }
+
+    /* TABS */
+    .tabs { display: flex; gap: .5rem; margin-bottom: 1.4rem; }
+    .tab {
+      padding: .45rem 1.1rem; border-radius: 20px; font-size: .87rem;
+      font-weight: 600; cursor: pointer; border: 1.5px solid var(--border);
+      background: #fff; color: var(--muted); transition: all .15s;
+    }
+    .tab.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    /* GUIDE TAB */
+    .guide-list { list-style: none; }
+    .guide-list li {
+      padding: .65rem .9rem; margin-bottom: .45rem;
+      background: #f8f9ff; border-radius: 8px; border-left: 3px solid var(--accent);
+      font-size: .92rem; line-height: 1.5;
+    }
+    .tip-box {
+      background: #fffbf0; border: 1.5px solid #ffe8a0; border-radius: 10px;
+      padding: .9rem 1rem; margin-top: 1rem; font-size: .88rem;
+      line-height: 1.6; color: #6b5a00;
+    }
+    .tip-box strong { display: block; margin-bottom: .25rem; color: #a87800; }
+
+    /* TRAVELERS TAB */
+    .traveler-list { display: flex; flex-direction: column; gap: .7rem; }
+    .traveler-card {
+      display: flex; align-items: flex-start; gap: .9rem;
+      padding: .75rem 1rem; background: #f8f9ff;
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #ff9a5c);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 1rem; flex-shrink: 0;
+    }
+    .traveler-info .t-name { font-weight: 600; font-size: .95rem; }
+    .traveler-info .t-dates { font-size: .8rem; color: var(--muted); margin-top: 1px; }
+    .traveler-info .t-note { font-size: .83rem; color: #555; margin-top: 3px; }
+    .empty-state {
+      text-align: center; padding: 2rem 1rem; color: var(--muted);
+      font-size: .92rem;
+    }
+    .empty-state .es-icon { font-size: 2.5rem; margin-bottom: .5rem; }
+
+    /* JOIN FORM */
+    .join-section {
+      margin-top: 1.2rem; padding: 1.1rem; background: #f0f8ff;
+      border-radius: 10px; border: 1.5px solid #cde0f5;
+    }
+    .join-section h4 { font-size: .95rem; font-weight: 700; margin-bottom: .9rem; color: var(--dark); }
+    .form-row { display: flex; gap: .7rem; flex-wrap: wrap; }
+    .form-group { display: flex; flex-direction: column; gap: .3rem; flex: 1; min-width: 140px; }
+    .form-group label { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .form-group input, .form-group textarea {
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: .5rem .75rem; font-size: .9rem; outline: none;
+      transition: border-color .15s; font-family: inherit;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+    .form-group textarea { resize: vertical; min-height: 58px; }
+    .btn-primary {
+      margin-top: .8rem; background: var(--dark); color: #fff;
+      border: none; padding: .6rem 1.4rem; border-radius: 8px;
+      font-size: .9rem; font-weight: 600; cursor: pointer; transition: background .15s;
+    }
+    .btn-primary:hover { background: #0f3460; }
+    .success-msg {
+      color: var(--green); font-size: .85rem; margin-top: .5rem; font-weight: 600;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center; padding: 2rem; color: var(--muted);
+      font-size: .82rem; border-top: 1px solid var(--border); margin-top: 2rem;
+    }
+
+    @media (max-width: 500px) {
+      .hero h1 { font-size: 1.8rem; }
+      .modal-head { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Wander<span>Meet</span></div>
+  <div class="nav-hint">🌍 Find your travel crew</div>
+</nav>
+
+<div class="hero">
+  <h1>Travel smarter, <span>together</span></h1>
+  <p>Discover destinations, read local guides, and connect with people headed the same way.</p>
+  <div class="search-bar">
+    <input id="search" type="text" placeholder="Search destinations..." oninput="filterCards()" />
+    <button onclick="filterCards()">Search</button>
+  </div>
+</div>
+
+<div class="grid-section">
+  <div class="section-title">Popular Destinations</div>
+  <div class="dest-grid" id="destGrid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div class="modal-emoji" id="mEmoji"></div>
+      <div>
+        <h2 id="mName"></h2>
+        <p id="mTagline"></p>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('guide', this)">📖 Guide</div>
+        <div class="tab" onclick="switchTab('travelers', this)">👥 Travelers</div>
+      </div>
+      <div id="tabGuide"></div>
+      <div id="tabTravelers" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<footer>WanderMeet · Built for travel lovers · Data resets on server restart</footer>
+
+<script>
+  let allDests = [];
+  let currentDest = null;
+
+  async function loadDestinations() {
+    const res = await fetch('/api/destinations');
+    allDests = await res.json();
+    renderGrid(allDests);
+  }
+
+  function renderGrid(dests) {
+    const grid = document.getElementById('destGrid');
+    if (dests.length === 0) {
+      grid.innerHTML = '<p style="color:var(--muted);padding:1rem">No destinations match your search.</p>';
+      return;
+    }
+    grid.innerHTML = dests.map(d => `
+      <div class="dest-card" onclick="openModal('${d.id}')">
+        <div class="card-header">
+          <div class="card-emoji">${d.emoji}</div>
+          <div class="card-titles">
+            <div class="card-name">${d.name}</div>
+            <div class="card-tagline">${d.tagline}</div>
+            <div class="card-badges">
+              <span class="badge badge-time">📅 ${d.bestTime}</span>
+              <span class="badge badge-budget">💰 ${d.budget}</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="guide-preview">
+            ${d.guide.slice(0,2).map(g => `<li>${g}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="traveler-count">
+            ${d.travelerCount > 0
+              ? `<strong>${d.travelerCount}</strong> traveler${d.travelerCount !== 1 ? 's' : ''} going`
+              : 'Be the first to go!'}
+          </span>
+          <button class="btn-join" onclick="event.stopPropagation(); openModal('${d.id}', 'travelers')">Join crew</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterCards() {
+    const q = document.getElementById('search').value.toLowerCase();
+    renderGrid(allDests.filter(d =>
+      d.name.toLowerCase().includes(q) || d.tagline.toLowerCase().includes(q)
+    ));
+  }
+
+  async function openModal(id, tab = 'guide') {
+    const dest = allDests.find(d => d.id === id);
+    if (!dest) return;
+    currentDest = dest;
+
+    document.getElementById('mEmoji').textContent = dest.emoji;
+    document.getElementById('mName').textContent = dest.name;
+    document.getElementById('mTagline').textContent = dest.tagline;
+
+    // Guide tab
+    document.getElementById('tabGuide').innerHTML = `
+      <ul class="guide-list">
+        ${dest.guide.map(g => `<li>${g}</li>`).join('')}
+      </ul>
+      <div class="tip-box">
+        <strong>💡 Pro tip</strong>
+        ${dest.tips}
+      </div>
+    `;
+
+    // Travelers tab
+    await refreshTravelersTab(id);
+
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    if (tab === 'travelers') switchTab('travelers', document.querySelectorAll('.tab')[1]);
+    else switchTab('guide', document.querySelectorAll('.tab')[0]);
+  }
+
+  async function refreshTravelersTab(id) {
+    const res = await fetch(`/api/destinations/${id}/travelers`);
+    const travelers = await res.json();
+
+    const colors = ['#ff6b35','#0f3460','#27ae60','#8e44ad','#e67e22','#2980b9'];
+    const avatarColor = (name) => colors[name.charCodeAt(0) % colors.length];
+
+    const list = travelers.length > 0
+      ? `<div class="traveler-list">
+          ${travelers.map(t => `
+            <div class="traveler-card">
+              <div class="avatar" style="background:${avatarColor(t.name)}">${t.name[0].toUpperCase()}</div>
+              <div class="traveler-info">
+                <div class="t-name">${escHtml(t.name)}</div>
+                <div class="t-dates">📅 ${escHtml(t.dates)}</div>
+                ${t.note ? `<div class="t-note">💬 ${escHtml(t.note)}</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>`
+      : `<div class="empty-state">
+          <div class="es-icon">✈️</div>
+          <div>No travelers yet — be the first!</div>
+        </div>`;
+
+    document.getElementById('tabTravelers').innerHTML = `
+      ${list}
+      <div class="join-section">
+        <h4>✋ I'm going here too!</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your name *</label>
+            <input id="jName" type="text" placeholder="e.g. Priya" />
+          </div>
+          <div class="form-group">
+            <label>Travel dates</label>
+            <input id="jDates" type="text" placeholder="e.g. Jul 10 – Jul 20" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:.6rem">
+          <label>Quick note (optional)</label>
+          <textarea id="jNote" placeholder="Looking for hiking buddies, open to meetups..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="joinTrip()">Add me to this trip →</button>
+        <div class="success-msg" id="joinSuccess" style="display:none">🎉 You're in! Check the traveler list.</div>
+      </div>
+    `;
+  }
+
+  async function joinTrip() {
+    const name = document.getElementById('jName').value.trim();
+    const dates = document.getElementById('jDates').value.trim();
+    const note = document.getElementById('jNote').value.trim();
+
+    if (!name) {
+      document.getElementById('jName').focus();
+      document.getElementById('jName').style.borderColor = '#e74c3c';
+      return;
+    }
+
+    await fetch(`/api/destinations/${currentDest.id}/join`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, dates, note }),
+    });
+
+    document.getElementById('joinSuccess').style.display = 'block';
+    setTimeout(async () => {
+      document.getElementById('joinSuccess').style.display = 'none';
+      await refreshTravelersTab(currentDest.id);
+      // update card count
+      const res = await fetch('/api/destinations');
+      allDests = await res.json();
+      renderGrid(document.getElementById('search').value
+        ? allDests.filter(d => d.name.toLowerCase().includes(document.getElementById('search').value.toLowerCase()))
+        : allDests);
+    }, 1500);
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tabGuide').style.display = tab === 'guide' ? 'block' : 'none';
+    document.getElementById('tabTravelers').style.display = tab === 'travelers' ? 'block' : 'none';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+    currentDest = null;
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  loadDestinations();
+</script>
+</body>
+</html>
